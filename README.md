@@ -1,5 +1,6 @@
 # Stepik Progress Resetter
 
+![Latest Release](https://img.shields.io/github/v/release/Andrussha3/stepik-reset-extension?label=Release&color=38b861)
 ![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla%20ES2022-F7DF1E?logo=javascript&logoColor=black)
 ![License](https://img.shields.io/badge/License-MIT-38b861)
@@ -28,25 +29,27 @@
 
 ---
 
-## Установка в Chrome
+## Установка в Chrome (за 30 секунд)
 
 Расширение подходит для **Google Chrome**, **Yandex Browser**, **Edge**, **Brave**, **Opera** и других браузеров на базе Chromium.
 
-### Способ 1. Клонирование через Git
+### Рекомендуемый способ — через готовый релиз
+1. Перейдите на страницу **[последнего релиза](https://github.com/Andrussha3/stepik-reset-extension/releases/latest)** и скачайте архив `stepik-progress-resetter-v*.zip`.
+2. Распакуйте архив в любую папку (не удаляйте её после установки — браузер читает файлы оттуда).
+3. Откройте в адресной строке браузера `chrome://extensions/` и включите **Режим разработчика** (переключатель в правом верхнем углу).
+4. **Перетащите распакованную папку** прямо в окно браузера — расширение установится автоматически *(или нажмите «Загрузить распакованное расширение» и выберите папку)*.
+5. Нажмите на значок пазла на панели браузера и закрепите **Stepik Progress Resetter**.
+
+<details>
+<summary>Альтернативный способ (для разработчиков — через Git)</summary>
+
 ```bash
 git clone https://github.com/Andrussha3/stepik-reset-extension.git
 ```
 
-### Способ 2. Скачать ZIP с GitHub
-1. Нажмите зелёную кнопку **Code → Download ZIP** на странице репозитория.
-2. Распакуйте архив в удобную папку (не удаляйте её после установки).
+Затем откройте `chrome://extensions/`, включите **Режим разработчика** и выберите папку `stepik-reset-extension` через **Загрузить распакованное расширение**.
 
-### Подключение в браузере
-1. Откройте в адресной строке браузера `chrome://extensions/`.
-2. Включите **Режим разработчика** (переключатель в правом верхнем углу).
-3. Нажмите **Загрузить распакованное расширение** (*Load unpacked*).
-4. Выберите папку проекта `stepik-progress-resetter` (внутри которой лежит `manifest.json`).
-5. Нажмите на значок пазла на панели браузера и закрепите **Stepik Progress Resetter** для быстрого доступа.
+</details>
 
 ---
 

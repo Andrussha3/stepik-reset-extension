@@ -1,0 +1,63 @@
+name: Build & Publish Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate manifest and scripts
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8'))"
+          node --check background.js
+          node --check content.js
+          node --check popup.js
+
+      - name: Package extension ZIP
+        id: pack
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          ARCHIVE="stepik-progress-resetter-${TAG}.zip"
+          zip -r "${ARCHIVE}" \
+            manifest.json \
+            background.js \
+            content.js \
+            popup.html \
+            popup.css \
+            popup.js \
+            icons/
+          echo "archive=${ARCHIVE}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          unzip -l "${ARCHIVE}"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.pack.outputs.tag }}"
+          ARCHIVE="${{ steps.pack.outputs.archive }}"
+
+          printf '%s\n' \
+            "## Stepik Progress Resetter ${TAG}" \
+            "" \
+            "Готовый архив расширения для Google Chrome и других Chromium-браузеров (Edge, Yandex Browser, Brave, Opera)." \
+            "" \
+            "### Быстрая установка (3 шага)" \
+            "1. Скачайте архив **\`${ARCHIVE}\`** ниже и распакуйте его в любую постоянную папку." \
+            "2. Откройте в браузере \`chrome://extensions/\` и включите **Режим разработчика** (переключатель в правом верхнем углу)." \
+            "3. **Перетащите распакованную папку** прямо в окно \`chrome://extensions/\` (или нажмите «Загрузить распакованное расширение» и выберите папку)." \
+            > release_notes.md
+
+          gh release create "${TAG}" "${ARCHIVE}" \
+            --title "Stepik Progress Resetter ${TAG}" \
+            --notes-file release_notes.md \
+            --latest
