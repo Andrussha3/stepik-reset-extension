@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Stepik Progress Resetter",
+  "version": "1.0.0",
+  "description": "Автоматический сброс прогресса и ответов на курсах Stepik (визуальный DOM-режим и быстрый API-режим)",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Stepik Progress Resetter",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://stepik.org/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://stepik.org/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

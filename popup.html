@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stepik Progress Resetter</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="Logo" class="brand-icon" />
+        <div>
+          <h1 class="brand-title">Stepik Resetter</h1>
+          <p class="brand-sub">Сброс прогресса курсов</p>
+        </div>
+      </div>
+      <span id="statusBadge" class="status-badge idle">Готов</span>
+    </header>
+
+    <section class="context-card" id="contextCard">
+      <div class="context-row">
+        <div class="context-info">
+          <div class="context-title" id="contextTitle">Проверка вкладки...</div>
+          <div class="context-sub" id="contextSub">stepik.org</div>
+        </div>
+        <div id="authBadge" class="auth-badge hidden"></div>
+      </div>
+      <div class="context-actions hidden" id="contextActions">
+        <button id="btnOpenLogin" class="link-btn hidden" type="button">Войти на Stepik</button>
+        <button id="btnFocusTab" class="link-btn hidden" type="button">Открыть рабочую вкладку</button>
+      </div>
+    </section>
+
+    <div id="errorBanner" class="error-banner hidden"></div>
+
+    <section class="panel" id="configPanel">
+      <div class="field">
+        <label class="label">Режим работы</label>
+        <div class="segmented" role="radiogroup" aria-label="Режим работы">
+          <button type="button" class="seg-btn active" data-mode="dom" id="modeDomBtn">
+            <span class="seg-title">Визуальный (DOM)</span>
+            <span class="seg-desc">Кликает по кнопкам</span>
+          </button>
+          <button type="button" class="seg-btn" data-mode="api" id="modeApiBtn">
+            <span class="seg-title">Турбо (API)</span>
+            <span class="seg-desc">Быстро, в фоне</span>
+          </button>
+        </div>
+        <p class="hint" id="modeHint">
+          Повторяет работу оригинального скрипта: нажимает «Начать сначала» и «Следующий шаг» на каждом шаге.
+        </p>
+      </div>
+
+      <div class="field-row">
+        <div class="field flex-1">
+          <label class="label" for="scopeSelect">Область сброса</label>
+          <select id="scopeSelect" class="input select">
+            <option value="course_from_here">Курс с текущего шага</option>
+            <option value="course_all">Весь курс с начала</option>
+            <option value="lesson_only">Только текущий урок</option>
+            <option value="limit">Задать лимит шагов</option>
+          </select>
+        </div>
+        <div class="field limit-field hidden" id="limitField">
+          <label class="label" for="maxStepsInput">Шагов</label>
+          <input id="maxStepsInput" class="input" type="number" min="1" max="9999" value="50" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="customUrlInput">
+          Ссылка для старта <span class="muted">(опционально)</span>
+        </label>
+        <input
+          id="customUrlInput"
+          class="input"
+          type="url"
+          placeholder="https://stepik.org/lesson/.../step/1 или /course/..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <details class="settings-details">
+        <summary class="settings-summary">Дополнительные настройки</summary>
+        <div class="settings-body">
+          <div id="domSettingsGroup" class="settings-group">
+            <div class="field-row">
+              <div class="field flex-1">
+                <label class="label" for="stepDelayInput">Пауза шага (мс)</label>
+                <input id="stepDelayInput" class="input" type="number" min="300" max="10000" step="100" value="1500" />
+              </div>
+              <div class="field flex-1">
+                <label class="label" for="retryTimeoutInput">Ждать кнопку (мс)</label>
+                <input id="retryTimeoutInput" class="input" type="number" min="500" max="10000" step="100" value="2500" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="label" for="nextRetriesInput">Повторы поиска «Следующий шаг»</label>
+              <input id="nextRetriesInput" class="input" type="number" min="1" max="10" value="3" />
+            </div>
+          </div>
+
+          <div id="apiSettingsGroup" class="settings-group hidden">
+            <div class="field">
+              <label class="label" for="apiDelayInput">Пауза между запросами API (мс)</label>
+              <input id="apiDelayInput" class="input" type="number" min="150" max="5000" step="50" value="400" />
+            </div>
+            <label class="checkbox-row">
+              <input id="apiOnlySolvedCheck" type="checkbox" checked />
+              <span>Сбрасывать только пройденные задания</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="apiSkipRestrictedCheck" type="checkbox" checked />
+              <span>Пропускать шаги с лимитом попыток</span>
+            </label>
+          </div>
+
+          <label class="checkbox-row">
+            <input id="showHudCheck" type="checkbox" checked />
+            <span>Показывать плавающий виджет на Stepik</span>
+          </label>
+        </div>
+      </details>
+    </section>
+
+    <section class="controls">
+      <button id="btnStart" class="btn btn-primary" type="button">Начать сброс</button>
+      <div id="activeControls" class="btn-pair hidden">
+        <button id="btnPause" class="btn btn-amber" type="button">Пауза</button>
+        <button id="btnResume" class="btn btn-primary hidden" type="button">Продолжить</button>
+        <button id="btnStop" class="btn btn-danger" type="button">Остановить</button>
+      </div>
+    </section>
+
+    <section class="stats-panel hidden" id="statsPanel">
+      <div class="stats-header">
+        <span class="stats-title" id="statsTitle">Прогресс</span>
+        <button id="btnResetStats" class="link-btn hidden" type="button">Очистить</button>
+      </div>
+
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+      </div>
+
+      <div id="lastMessage" class="last-message">Ожидание запуска...</div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="statReset" class="stat-value accent">0</div>
+          <div class="stat-label">Сброшено</div>
+        </div>
+        <div class="stat-box">
+          <div id="statProcessed" class="stat-value">0</div>
+          <div class="stat-label">Пройдено</div>
+        </div>
+        <div class="stat-box">
+          <div id="statSkipped" class="stat-value">0</div>
+          <div class="stat-label">Пропущено</div>
+        </div>
+        <div class="stat-box">
+          <div id="statErrors" class="stat-value warn">0</div>
+          <div class="stat-label">Ошибки</div>
+        </div>
+      </div>
+    </section>
+
+    <details class="log-details" id="logDetails">
+      <summary class="log-summary">
+        <span>Журнал событий <span id="logCount" class="log-count">(0)</span></span>
+        <span class="log-actions">
+          <button id="btnCopyLogs" class="mini-btn" type="button" title="Копировать лог">Копировать</button>
+          <button id="btnClearLogs" class="mini-btn" type="button" title="Очистить лог">Очистить</button>
+        </span>
+      </summary>
+      <div id="logList" class="log-list">
+        <div class="log-empty">Записей пока нет</div>
+      </div>
+    </details>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
